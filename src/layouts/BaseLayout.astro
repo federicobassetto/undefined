@@ -29,10 +29,10 @@ const path = Astro.url.pathname;
       <a class="brand" href={base}>un<span>defined</span></a>
       <nav class="site-nav" aria-label="Primary">
         <a
-          href={`${base}radar/politics/`}
+          href={base}
           aria-current={path.includes('/radar/') || path === base || path === `${base}` ? 'page' : undefined}
         >
-          Politics
+          Ideas Radar
         </a>
         <a href={`${base}list/`} aria-current={path.includes('/list') ? 'page' : undefined}>
           List
