@@ -125,7 +125,23 @@ body.fill-viewport .site-main {
 }
 
 body.fill-viewport .page-title {
-  font-size: clamp(1.55rem, 3.5vw, 2.15rem);
+  font-size: clamp(1.45rem, 3.2vw, 1.95rem);
+}
+
+body.fill-viewport .page-lead {
+  margin-top: 0.45rem;
+  max-width: 40rem;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+body.fill-viewport .page-lead strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+body.fill-viewport .radar-category-nav {
+  margin-top: 0.75rem;
 }
 
 .radar-page {
@@ -227,6 +243,14 @@ body.fill-viewport .radar-svg {
 .entry-meta {
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.entry-description {
+  margin: 0.65rem 0 0;
+  max-width: 40rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1.45;
 }
 
 .entry-list {

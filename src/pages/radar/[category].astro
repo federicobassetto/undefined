@@ -26,11 +26,21 @@ const label = CATEGORY_LABELS[category];
 const categories = await categoriesWithPublishedRadar();
 ---
 
-<BaseLayout title={`${label} · Ideas Radar`} description={`${label} ideas radar.`} fillViewport>
+<BaseLayout
+  title={`${label} · Ideas Radar`}
+  description="Books and ideas that shaped how I think, on a personal radar."
+  fillViewport
+>
   <div class="radar-page">
     <div class="radar-page-header">
       <p class="page-kicker">Ideas Radar</p>
-      <h1 class="page-title">Pick a category</h1>
+      <h1 class="page-title">Books & ideas that shaped how I think</h1>
+      <p class="page-lead">
+        Each topic is a radar:{' '}
+        <strong>adopt</strong> what I stand behind,{' '}
+        <strong>assess</strong> what I’m still weighing,{' '}
+        <strong>hold</strong> what I don’t endorse. Pick a category to explore.
+      </p>
       <RadarCategoryNav categories={categories} current={category} />
     </div>
 
