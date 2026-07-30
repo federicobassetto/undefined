@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const all = await getCollection('posts');
+const related = all.filter((p) => post.data.related.includes(p.id));
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article>
+    <header class="article-header">
+      <p class="page-kicker">Post</p>
+      <h1 class="page-title">{post.data.title}</h1>
+      <p class="post-meta">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {post.data.pubDate.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })}
+        </time>
+      </p>
+    </header>
+
+    <div class="article-body">
+      <Content />
+    </div>
+
+    {
+      related.length > 0 && (
+        <aside class="related">
+          <h2>Connected posts</h2>
+          <ul>
+            {related.map((item) => (
+              <li>
+                <a href={`${import.meta.env.BASE_URL}posts/${item.id}/`}>{item.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+
+    <a class="back-link" href={import.meta.env.BASE_URL}>← Back to graph</a>
+  </article>
+</BaseLayout>

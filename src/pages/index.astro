@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostGraph from '../components/PostGraph.astro';
+import { buildGraph } from '../lib/graph';
+
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const graph = buildGraph(posts, (id) => `${import.meta.env.BASE_URL}posts/${id}/`);
+---
+
+<BaseLayout title="Home">
+  <p class="page-kicker">Connected notes</p>
+  <h1 class="page-title">undefined</h1>
+  <p class="page-lead">
+    Each post is a node. Related posts become edges. Switch between the graph and a standard reading list.
+  </p>
+
+  <div class="view-toggle" role="group" aria-label="Home view">
+    <button type="button" data-view="graph" aria-pressed="true">Graph</button>
+    <button type="button" data-view="list" aria-pressed="false">List</button>
+  </div>
+
+  <section data-panel="graph" aria-label="Graph view">
+    <PostGraph data={graph} />
+  </section>
+
+  <section data-panel="list" hidden aria-label="List view">
+    <ul class="post-list">
+      {
+        posts.map((post) => (
+          <li>
+            <a href={`${import.meta.env.BASE_URL}posts/${post.id}/`}>{post.data.title}</a>
+            <time datetime={post.data.pubDate.toISOString()}>
+              {post.data.pubDate.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+              })}
+            </time>
+            <p>{post.data.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.view-toggle [data-view]');
+  const panels = {
+    graph: document.querySelector<HTMLElement>('[data-panel="graph"]'),
+    list: document.querySelector<HTMLElement>('[data-panel="list"]'),
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const view = button.dataset.view as 'graph' | 'list';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      if (panels.graph) panels.graph.hidden = view !== 'graph';
+      if (panels.list) panels.list.hidden = view !== 'list';
+    });
+  });
+</script>

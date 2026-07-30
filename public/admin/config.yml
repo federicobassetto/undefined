@@ -1,0 +1,32 @@
+# Replace YOUR_GITHUB_USERNAME before deploying.
+backend:
+  name: github
+  repo: YOUR_GITHUB_USERNAME/undefined
+  branch: main
+  # After deploying an OAuth proxy:
+  # base_url: https://YOUR_OAUTH_PROXY
+
+local_backend: true
+
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: posts
+    label: Posts
+    folder: src/content/posts
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Description, name: description, widget: string }
+      - { label: Publish Date, name: pubDate, widget: datetime }
+      - label: Related posts
+        name: related
+        widget: list
+        required: false
+        field: { label: Post slug, name: slug, widget: string }
+        hint: Use other post filenames without .md (e.g. welcome)
+      - { label: Body, name: body, widget: markdown }
