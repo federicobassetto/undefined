@@ -28,22 +28,24 @@ const path = Astro.url.pathname;
     <title>{pageTitle}</title>
   </head>
   <body class:list={[{ 'fill-viewport': fillViewport }]}>
-    <header class="site-header">
-      <a class="brand" href={`${base}radar/politics/`}>un<span>defined</span></a>
-      <nav class="site-nav" aria-label="Primary">
-        <a
-          href={`${base}radar/politics/`}
-          aria-current={path.includes('/radar/') ? 'page' : undefined}
-        >
-          Ideas Radar
-        </a>
-        <a href={`${base}list/`} aria-current={path.includes('/list') ? 'page' : undefined}>
-          List
-        </a>
-      </nav>
-    </header>
-    <main class="site-main">
-      <slot />
-    </main>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="brand" href={`${base}radar/politics/`}>un<span>defined</span></a>
+        <nav class="site-nav" aria-label="Primary">
+          <a
+            href={`${base}radar/politics/`}
+            aria-current={path.includes('/radar/') ? 'page' : undefined}
+          >
+            Ideas Radar
+          </a>
+          <a href={`${base}list/`} aria-current={path.includes('/list') ? 'page' : undefined}>
+            List
+          </a>
+        </nav>
+      </header>
+      <main class="site-main">
+        <slot />
+      </main>
+    </div>
   </body>
 </html>

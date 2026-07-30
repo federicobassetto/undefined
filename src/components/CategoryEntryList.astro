@@ -1,0 +1,100 @@
+---
+import { KIND_LABELS, RING_LABELS, RINGS, type Ring } from '../lib/taxonomy';
+
+type EntryItem = {
+  id: string;
+  href: string;
+  title: string;
+  description: string;
+  dateIso: string;
+  dateLabel: string;
+  kind: string;
+  ring?: Ring;
+};
+
+interface Props {
+  entries: EntryItem[];
+  /** Show opinion (ring) filter — category is already fixed on radar pages */
+  showOpinionFilter?: boolean;
+}
+
+const { entries, showOpinionFilter = true } = Astro.props;
+---
+
+<div class="category-list" data-category-list>
+  <div class="filters" data-category-list-filters>
+    {
+      showOpinionFilter && (
+        <label class="filter-field">
+          <span class="filter-label">Opinion</span>
+          <select data-filter="ring" aria-label="Filter by opinion">
+            <option value="">All</option>
+            {RINGS.map((r) => (
+              <option value={r}>{RING_LABELS[r]}</option>
+            ))}
+          </select>
+        </label>
+      )
+    }
+    <p class="filter-count" data-category-list-count>{entries.length}</p>
+  </div>
+
+  <ul class="entry-list" data-category-entry-list>
+    {
+      entries.map((entry) => (
+        <li data-ring={entry.ring ?? ''}>
+          <a href={entry.href}>{entry.title}</a>
+          <time datetime={entry.dateIso}>{entry.dateLabel}</time>
+          <p>{entry.description}</p>
+          <p class="entry-tags">
+            <span class="tag">{KIND_LABELS[entry.kind as keyof typeof KIND_LABELS] ?? entry.kind}</span>
+            {entry.ring && (
+              <span class="tag" data-ring={entry.ring}>
+                {RING_LABELS[entry.ring]}
+              </span>
+            )}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  function initCategoryLists() {
+    document.querySelectorAll<HTMLElement>('[data-category-list]').forEach((root) => {
+      if (root.dataset.filtersReady === '1') return;
+      root.dataset.filtersReady = '1';
+
+      const filters = root.querySelector<HTMLElement>('[data-category-list-filters]');
+      const list = root.querySelector<HTMLElement>('[data-category-entry-list]');
+      const countEl = root.querySelector<HTMLElement>('[data-category-list-count]');
+      if (!list) return;
+
+      const items = [...list.querySelectorAll<HTMLLIElement>(':scope > li')];
+      const selects = [...(filters?.querySelectorAll<HTMLSelectElement>('[data-filter]') ?? [])];
+
+      function apply() {
+        const ring = selects.find((s) => s.dataset.filter === 'ring')?.value ?? '';
+        let visible = 0;
+        for (const item of items) {
+          const ok = !ring || item.dataset.ring === ring;
+          item.classList.toggle('is-filtered-out', !ok);
+          item.hidden = !ok;
+          if (ok) visible += 1;
+        }
+        list.dataset.empty = visible === 0 ? 'true' : 'false';
+        if (countEl) countEl.textContent = String(visible);
+      }
+
+      for (const select of selects) {
+        select.addEventListener('input', apply);
+        select.addEventListener('change', apply);
+      }
+      apply();
+    });
+  }
+
+  initCategoryLists();
+  document.addEventListener('astro:page-load', initCategoryLists);
+</script>

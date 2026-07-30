@@ -15,6 +15,10 @@
   --node-hot: #1f6feb;
   --edge: #6b8cb8;
   --accent: #0d9488;
+  /* Ring dots: vivid blue / slate / terracotta */
+  --ring-adopt: #0b6bcb;
+  --ring-assess: #64748b;
+  --ring-hold: #c2410c;
   --focus: #f59e0b;
   --max: 72rem;
   --font-display: 'Syne', sans-serif;

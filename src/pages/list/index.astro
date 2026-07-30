@@ -1,6 +1,14 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  CATEGORIES,
+  CATEGORY_LABELS,
+  KINDS,
+  KIND_LABELS,
+  RINGS,
+  RING_LABELS,
+} from '../../lib/taxonomy';
 
 const entries = (await getCollection('entries'))
   .filter((entry) => entry.data.status === 'published')
@@ -12,10 +20,41 @@ const base = import.meta.env.BASE_URL;
   <p class="page-kicker">All entries</p>
   <h1 class="page-title">List</h1>
 
-  <ul class="entry-list" style="margin-top: 1.5rem;">
+  <div class="filters" data-list-filters>
+    <label class="filter-field">
+      <span class="filter-label">Category</span>
+      <select data-filter="category" aria-label="Filter by category">
+        <option value="">All</option>
+        {CATEGORIES.map((c) => <option value={c}>{CATEGORY_LABELS[c]}</option>)}
+      </select>
+    </label>
+    <label class="filter-field">
+      <span class="filter-label">Kind</span>
+      <select data-filter="kind" aria-label="Filter by kind">
+        <option value="">All</option>
+        {KINDS.map((k) => <option value={k}>{KIND_LABELS[k]}</option>)}
+      </select>
+    </label>
+    <label class="filter-field">
+      <span class="filter-label">Opinion</span>
+      <select data-filter="ring" aria-label="Filter by opinion">
+        <option value="">All</option>
+        {RINGS.map((r) => <option value={r}>{RING_LABELS[r]}</option>)}
+      </select>
+    </label>
+    <p class="filter-count" data-list-count>
+      {entries.length}
+    </p>
+  </div>
+
+  <ul class="entry-list" data-entry-list>
     {
       entries.map((entry) => (
-        <li>
+        <li
+          data-category={entry.data.category}
+          data-kind={entry.data.kind}
+          data-ring={entry.data.ring ?? ''}
+        >
           <a href={`${base}entries/${entry.id}/`}>{entry.data.title}</a>
           <time datetime={entry.data.pubDate.toISOString()}>
             {entry.data.pubDate.toLocaleDateString('en-US', {
@@ -30,3 +69,47 @@ const base = import.meta.env.BASE_URL;
     }
   </ul>
 </BaseLayout>
+
+<script>
+  function initListFilters() {
+    const root = document.querySelector<HTMLElement>('[data-list-filters]');
+    const list = document.querySelector<HTMLElement>('[data-entry-list]');
+    const countEl = document.querySelector<HTMLElement>('[data-list-count]');
+    if (!root || !list) return;
+
+    const items = [...list.querySelectorAll<HTMLLIElement>(':scope > li')];
+    const selects = [...root.querySelectorAll<HTMLSelectElement>('[data-filter]')];
+
+    function apply() {
+      const values: Record<string, string> = {};
+      for (const select of selects) {
+        values[select.dataset.filter ?? ''] = select.value;
+      }
+
+      let visible = 0;
+      for (const item of items) {
+        const ok =
+          (!values.category || item.dataset.category === values.category) &&
+          (!values.kind || item.dataset.kind === values.kind) &&
+          (!values.ring || item.dataset.ring === values.ring);
+        item.classList.toggle('is-filtered-out', !ok);
+        item.hidden = !ok;
+        if (ok) visible += 1;
+      }
+
+      list.dataset.empty = visible === 0 ? 'true' : 'false';
+      if (countEl) {
+        countEl.textContent = String(visible);
+      }
+    }
+
+    for (const select of selects) {
+      select.addEventListener('input', apply);
+      select.addEventListener('change', apply);
+    }
+    apply();
+  }
+
+  initListFilters();
+  document.addEventListener('astro:page-load', initListFilters);
+</script>

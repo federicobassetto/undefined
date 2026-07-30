@@ -1,6 +1,6 @@
 ---
 import type { RadarBlip } from '../lib/radar';
-import { layoutBlips } from '../lib/radar';
+import { layoutBlips, ringBoundaries } from '../lib/radar';
 import { RINGS, RING_HINTS, RING_LABELS, type Ring } from '../lib/taxonomy';
 
 interface Props {
@@ -8,19 +8,31 @@ interface Props {
   categoryLabel: string;
   /** Unique id prefix when multiple radars share a page */
   id?: string;
+  /** Skip chart entirely (e.g. Novels) */
+  listOnly?: boolean;
 }
 
-const { blips, categoryLabel, id = 'radar' } = Astro.props;
+const { blips, categoryLabel, id = 'radar', listOnly = false } = Astro.props;
 const washId = `${id}-wash`;
 const legendId = `${id}-legend`;
 const laidOut = layoutBlips(blips);
+const dense = blips.length >= 8;
 const size = 640;
 const cx = size / 2;
 const cy = size / 2;
-const maxR = size * 0.42;
-const ringRadii = RINGS.map((_, i) => ((i + 1) / RINGS.length) * maxR);
+const maxR = size * 0.44;
+const boundaries = ringBoundaries(blips);
+const ringRadii = boundaries.map((b) => b * maxR);
+const canToggle = !listOnly;
+const initialView = listOnly ? 'list' : 'chart';
 
-/** Map normalized x,y (-1..1 around center band) to percent of stage */
+/** List order: adopt → assess → hold, then title */
+const listBlips = [...blips].sort((a, b) => {
+  const ringDiff = RINGS.indexOf(a.ring) - RINGS.indexOf(b.ring);
+  if (ringDiff !== 0) return ringDiff;
+  return a.title.localeCompare(b.title);
+});
+
 function toPercent(nx: number, ny: number) {
   return {
     left: ((cx + nx * maxR) / size) * 100,
@@ -29,75 +41,108 @@ function toPercent(nx: number, ny: number) {
 }
 ---
 
-<div class="radar" data-radar>
+<div
+  class="radar"
+  class:list={[{ 'radar--dense': dense, 'radar--list-only': listOnly }]}
+  data-radar
+  data-view={initialView}
+>
   <div class="radar-stage">
-    <svg
-      class="radar-svg"
-      viewBox={`0 0 ${size} ${size}`}
-      role="img"
-      aria-label={`${categoryLabel} ideas radar`}
-    >
-      <defs>
-        <radialGradient id={washId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="rgba(31, 111, 235, 0.14)" />
-          <stop offset="55%" stop-color="rgba(13, 148, 136, 0.06)" />
-          <stop offset="100%" stop-color="rgba(246, 250, 255, 0)" />
-        </radialGradient>
-      </defs>
+    {
+      canToggle && (
+        <div class="radar-view-switch" role="group" aria-label="View mode" data-view-switch>
+          <button type="button" data-view="chart" aria-pressed={initialView === 'chart' ? 'true' : 'false'}>
+            Chart
+          </button>
+          <button type="button" data-view="list" aria-pressed={initialView === 'list' ? 'true' : 'false'}>
+            List
+          </button>
+        </div>
+      )
+    }
 
-      <circle cx={cx} cy={cy} r={maxR} fill={`url(#${washId})`} />
+    <div class="radar-chart" data-radar-chart hidden={listOnly}>
+      <svg
+        class="radar-svg"
+        viewBox={`0 0 ${size} ${size}`}
+        role="img"
+        aria-label={`${categoryLabel} ideas radar`}
+      >
+        <defs>
+          <radialGradient id={washId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(11, 107, 203, 0.14)" />
+            <stop offset="55%" stop-color="rgba(13, 148, 136, 0.06)" />
+            <stop offset="100%" stop-color="rgba(246, 250, 255, 0)" />
+          </radialGradient>
+        </defs>
 
-      {
-        [...ringRadii].reverse().map((r, revIndex) => {
-          const ring = RINGS[RINGS.length - 1 - revIndex] as Ring;
-          return (
-            <circle class="radar-ring" data-ring={ring} cx={cx} cy={cy} r={r} fill="none" />
-          );
-        })
-      }
+        <circle cx={cx} cy={cy} r={maxR} fill={`url(#${washId})`} />
 
-      <line class="radar-axis" x1={cx} y1={cy - maxR} x2={cx} y2={cy + maxR} />
-      <line class="radar-axis" x1={cx - maxR} y1={cy} x2={cx + maxR} y2={cy} />
+        {
+          ringRadii.map((r, i) => {
+            const ring = RINGS[i] as Ring;
+            return (
+              <circle class="radar-ring" data-ring={ring} cx={cx} cy={cy} r={r} fill="none" />
+            );
+          })
+        }
 
-      {
-        RINGS.map((ring, i) => {
-          // Sit just left of each ring on the horizontal axis — away from blip titles
-          const r = ((i + 0.55) / RINGS.length) * maxR;
-          return (
-            <text
-              class="radar-ring-label"
-              x={cx - r - 10}
-              y={cy - 8}
-              text-anchor="end"
-              data-ring={ring}
-            >
-              {RING_LABELS[ring]}
-            </text>
-          );
-        })
-      }
-    </svg>
+        <line class="radar-axis" x1={cx} y1={cy - maxR} x2={cx} y2={cy + maxR} />
+        <line class="radar-axis" x1={cx - maxR} y1={cy} x2={cx + maxR} y2={cy} />
+      </svg>
 
-    <div class="radar-blips">
-      {
-        laidOut.map((blip) => {
-          const { left, top } = toPercent(blip.x, blip.y);
-          return (
+      <ul class="radar-ring-key" data-ring-key aria-label="Radar rings">
+        {
+          RINGS.map((ring) => (
+            <li data-ring={ring}>
+              <span class="radar-key-swatch" aria-hidden="true" />
+              <span>{RING_LABELS[ring]}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="radar-blips">
+        {
+          laidOut.map((blip) => {
+            const { left, top } = toPercent(blip.x, blip.y);
+            return (
+              <a
+                class="radar-blip"
+                href={blip.href}
+                data-ring={blip.ring}
+                data-title={blip.title}
+                data-date={blip.dateLabel}
+                data-description={blip.description}
+                style={`left: ${left}%; top: ${top}%;`}
+              >
+                <span class="radar-blip-label">{blip.title}</span>
+                <span class="radar-blip-dot" aria-hidden="true" />
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <div class="radar-inline-list" data-radar-list hidden={!listOnly}>
+      <div class="radar-inline-list-scroll">
+        {
+          listBlips.map((blip) => (
             <a
-              class="radar-blip"
+              class="radar-list-row"
               href={blip.href}
               data-ring={blip.ring}
               data-title={blip.title}
               data-date={blip.dateLabel}
               data-description={blip.description}
-              style={`left: ${left}%; top: ${top}%;`}
             >
-              <span class="radar-blip-label">{blip.title}</span>
               <span class="radar-blip-dot" aria-hidden="true" />
+              <span class="radar-list-title">{blip.title}</span>
             </a>
-          );
-        })
-      }
+          ))
+        }
+      </div>
     </div>
 
     <div class="radar-preview" data-radar-preview hidden>
@@ -141,8 +186,149 @@ function toPercent(nx: number, ny: number) {
     const descriptionEl = preview?.querySelector<HTMLElement>('[data-preview-description]');
     const toggle = root.querySelector<HTMLButtonElement>('[data-legend-toggle]');
     const panel = root.querySelector<HTMLElement>('[data-legend-panel]');
-    const blips = root.querySelectorAll<HTMLAnchorElement>('.radar-blip');
     const stage = root.querySelector<HTMLElement>('.radar-stage');
+    const key = root.querySelector<HTMLElement>('[data-ring-key]');
+    const chart = root.querySelector<HTMLElement>('[data-radar-chart]');
+    const list = root.querySelector<HTMLElement>('[data-radar-list]');
+    const switcher = root.querySelector<HTMLElement>('[data-view-switch]');
+
+    type LabelItem = {
+      label: HTMLElement;
+      ox: number;
+      oy: number;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+    };
+
+    function overlaps(
+      a: { x: number; y: number; w: number; h: number },
+      b: { x: number; y: number; w: number; h: number },
+      pad = 3,
+    ) {
+      return !(
+        a.x + a.w + pad < b.x ||
+        b.x + b.w + pad < a.x ||
+        a.y + a.h + pad < b.y ||
+        b.y + b.h + pad < a.y
+      );
+    }
+
+    function chartBlips() {
+      return [...root.querySelectorAll<HTMLAnchorElement>('.radar-blip')];
+    }
+
+    function interactiveBlips() {
+      if (root.dataset.view === 'list') {
+        return [...root.querySelectorAll<HTMLAnchorElement>('.radar-list-row')];
+      }
+      return chartBlips();
+    }
+
+    function separateLabels() {
+      if (!stage || root.dataset.view === 'list') return;
+      const blips = chartBlips();
+      const stageRect = stage.getBoundingClientRect();
+      const keyRect = key?.getBoundingClientRect();
+      const keyBox = keyRect
+        ? {
+            x: keyRect.left - stageRect.left,
+            y: keyRect.top - stageRect.top,
+            w: keyRect.width,
+            h: keyRect.height,
+          }
+        : null;
+
+      // Always keep the CSS “above the dot” baseline; only nudge from there.
+      const ABOVE = 'translate(-50%, calc(-100% - 0.55rem))';
+
+      type LaidLabel = LabelItem & { baseX: number; baseY: number };
+      const items: LaidLabel[] = blips
+        .map((el) => {
+          const label = el.querySelector<HTMLElement>('.radar-blip-label');
+          if (!label) return null;
+          const rect = el.getBoundingClientRect();
+          const ox = rect.left + rect.width / 2 - stageRect.left;
+          const oy = rect.top + rect.height / 2 - stageRect.top;
+          label.style.transform = ABOVE;
+          const after = label.getBoundingClientRect();
+          const baseX = after.left - stageRect.left;
+          const baseY = after.top - stageRect.top;
+          return {
+            label,
+            ox,
+            oy,
+            baseX,
+            baseY,
+            x: baseX,
+            y: baseY,
+            w: after.width,
+            h: after.height,
+          };
+        })
+        .filter((item): item is LaidLabel => item !== null);
+
+      const pad = 6;
+      const maxIter = 80;
+      for (let iter = 0; iter < maxIter; iter++) {
+        let moved = false;
+        for (let i = 0; i < items.length; i++) {
+          const a = items[i]!;
+          // Pull back toward the above-dot seat
+          a.x += (a.baseX - a.x) * 0.12;
+          a.y += (a.baseY - a.y) * 0.18;
+
+          for (let j = i + 1; j < items.length; j++) {
+            const b = items[j]!;
+            if (!overlaps(a, b, 4)) continue;
+            const acx = a.x + a.w / 2;
+            const acy = a.y + a.h / 2;
+            const bcx = b.x + b.w / 2;
+            const bcy = b.y + b.h / 2;
+            let dx = acx - bcx;
+            let dy = acy - bcy;
+            if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) {
+              dx = (i % 2 === 0 ? 1 : -1);
+              dy = -0.6;
+            }
+            const len = Math.hypot(dx, dy) || 1;
+            // Prefer horizontal separation so titles stay above their dots
+            const push = 4.5;
+            dx = (dx / len) * push * 1.15;
+            dy = (dy / len) * push * 0.55;
+            a.x += dx;
+            a.y += dy * 0.35;
+            b.x -= dx;
+            b.y -= dy * 0.35;
+            moved = true;
+          }
+
+          if (keyBox && overlaps(a, keyBox, 6)) {
+            a.x += 8;
+            moved = true;
+          }
+
+          a.x = Math.max(pad, Math.min(a.x, stageRect.width - a.w - pad));
+          a.y = Math.max(pad, Math.min(a.y, stageRect.height - a.h - pad));
+
+          // Never cover the own dot — snap back above it
+          const dot = { x: a.ox - 8, y: a.oy - 8, w: 16, h: 16 };
+          if (overlaps(a, dot, 3)) {
+            a.x = a.baseX + (a.x - a.baseX) * 0.4;
+            a.y = Math.min(a.y, a.oy - a.h - 10);
+            moved = true;
+          }
+        }
+        if (!moved && iter > 12) break;
+      }
+
+      for (const item of items) {
+        const dx = item.x - item.baseX;
+        const dy = item.y - item.baseY;
+        item.label.style.transform = `translate(calc(-50% + ${dx}px), calc(-100% - 0.55rem + ${dy}px))`;
+      }
+    }
 
     function hidePreview() {
       if (!preview) return;
@@ -171,12 +357,48 @@ function toPercent(nx: number, ny: number) {
       preview.style.top = `${top}px`;
     }
 
-    blips.forEach((blip) => {
-      blip.addEventListener('mouseenter', () => showPreview(blip));
-      blip.addEventListener('mouseleave', hidePreview);
-      blip.addEventListener('focus', () => showPreview(blip));
-      blip.addEventListener('blur', hidePreview);
-    });
+    function bindPreview(el: HTMLAnchorElement) {
+      el.addEventListener('mouseenter', () => showPreview(el));
+      el.addEventListener('mouseleave', hidePreview);
+      el.addEventListener('focus', () => showPreview(el));
+      el.addEventListener('blur', hidePreview);
+    }
+
+    interactiveBlips().forEach(bindPreview);
+    // Chart blips always need binding even if list starts active
+    chartBlips().forEach(bindPreview);
+    root.querySelectorAll<HTMLAnchorElement>('.radar-list-row').forEach(bindPreview);
+
+    function setView(view: 'chart' | 'list') {
+      root.dataset.view = view;
+      if (chart) chart.hidden = view !== 'chart';
+      if (list) list.hidden = view !== 'list';
+      switcher?.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.view === view));
+      });
+      hidePreview();
+      if (panel && toggle) {
+        panel.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+      if (view === 'chart') requestAnimationFrame(() => separateLabels());
+
+      const url = new URL(window.location.href);
+      if (view === 'list') url.searchParams.set('view', 'list');
+      else url.searchParams.delete('view');
+      history.replaceState(null, '', url);
+    }
+
+    if (switcher) {
+      const fromUrl =
+        new URLSearchParams(window.location.search).get('view') === 'list' ? 'list' : 'chart';
+      setView(fromUrl);
+      switcher.addEventListener('click', (event) => {
+        const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-view]');
+        if (!btn?.dataset.view) return;
+        setView(btn.dataset.view as 'chart' | 'list');
+      });
+    }
 
     toggle?.addEventListener('click', () => {
       if (!panel || !toggle) return;
@@ -192,8 +414,11 @@ function toPercent(nx: number, ny: number) {
       panel.hidden = true;
       toggle.setAttribute('aria-expanded', 'false');
     });
+
+    const runSeparate = () => requestAnimationFrame(() => separateLabels());
+    runSeparate();
+    window.addEventListener('resize', runSeparate);
   }
 
   document.querySelectorAll<HTMLElement>('[data-radar]').forEach(initRadar);
 </script>
-
