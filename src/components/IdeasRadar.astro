@@ -1,0 +1,198 @@
+---
+import type { RadarBlip } from '../lib/radar';
+import { layoutBlips } from '../lib/radar';
+import { RINGS, RING_HINTS, RING_LABELS, type Ring } from '../lib/taxonomy';
+
+interface Props {
+  blips: RadarBlip[];
+  categoryLabel: string;
+}
+
+const { blips, categoryLabel } = Astro.props;
+const laidOut = layoutBlips(blips);
+const size = 640;
+const cx = size / 2;
+const cy = size / 2;
+const maxR = size * 0.42;
+const ringRadii = RINGS.map((_, i) => ((i + 1) / RINGS.length) * maxR);
+
+/** Map normalized x,y (-1..1 around center band) to percent of stage */
+function toPercent(nx: number, ny: number) {
+  return {
+    left: ((cx + nx * maxR) / size) * 100,
+    top: ((cy + ny * maxR) / size) * 100,
+  };
+}
+---
+
+<div class="radar" data-radar>
+  <div class="radar-stage">
+    <svg
+      class="radar-svg"
+      viewBox={`0 0 ${size} ${size}`}
+      role="img"
+      aria-label={`${categoryLabel} ideas radar`}
+    >
+      <defs>
+        <radialGradient id="radar-wash" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(31, 111, 235, 0.14)" />
+          <stop offset="55%" stop-color="rgba(13, 148, 136, 0.06)" />
+          <stop offset="100%" stop-color="rgba(246, 250, 255, 0)" />
+        </radialGradient>
+      </defs>
+
+      <circle cx={cx} cy={cy} r={maxR} fill="url(#radar-wash)" />
+
+      {
+        [...ringRadii].reverse().map((r, revIndex) => {
+          const ring = RINGS[RINGS.length - 1 - revIndex] as Ring;
+          return (
+            <circle class="radar-ring" data-ring={ring} cx={cx} cy={cy} r={r} fill="none" />
+          );
+        })
+      }
+
+      <line class="radar-axis" x1={cx} y1={cy - maxR} x2={cx} y2={cy + maxR} />
+      <line class="radar-axis" x1={cx - maxR} y1={cy} x2={cx + maxR} y2={cy} />
+
+      {
+        RINGS.map((ring, i) => {
+          // Sit just left of each ring on the horizontal axis — away from blip titles
+          const r = ((i + 0.55) / RINGS.length) * maxR;
+          return (
+            <text
+              class="radar-ring-label"
+              x={cx - r - 10}
+              y={cy - 8}
+              text-anchor="end"
+              data-ring={ring}
+            >
+              {RING_LABELS[ring]}
+            </text>
+          );
+        })
+      }
+    </svg>
+
+    <div class="radar-blips">
+      {
+        laidOut.map((blip) => {
+          const { left, top } = toPercent(blip.x, blip.y);
+          return (
+            <a
+              class="radar-blip"
+              href={blip.href}
+              data-ring={blip.ring}
+              data-title={blip.title}
+              data-date={blip.dateLabel}
+              data-ring-label={RING_LABELS[blip.ring]}
+              data-preview={blip.preview}
+              style={`left: ${left}%; top: ${top}%;`}
+            >
+              <span class="radar-blip-label">{blip.title}</span>
+              <span class="radar-blip-dot" aria-hidden="true" />
+            </a>
+          );
+        })
+      }
+    </div>
+
+    <div class="radar-preview" data-radar-preview hidden>
+      <p class="radar-preview-ring" data-preview-ring></p>
+      <p class="radar-preview-title" data-preview-title></p>
+      <p class="radar-preview-date" data-preview-date></p>
+      <p class="radar-preview-body" data-preview-body></p>
+    </div>
+
+    <button
+      type="button"
+      class="legend-bubble"
+      data-legend-toggle
+      aria-expanded="false"
+      aria-controls="radar-legend-panel"
+      title="Legend"
+    >
+      ?
+    </button>
+
+    <div class="legend-panel" id="radar-legend-panel" data-legend-panel hidden>
+      {
+        RINGS.map((ring) => (
+          <div class="radar-key-row" data-ring={ring}>
+            <span class="radar-key-swatch" aria-hidden="true" />
+            <div>
+              <strong>{RING_LABELS[ring]}</strong>
+              <p>{RING_HINTS[ring]}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  function initRadar(root: HTMLElement) {
+    const preview = root.querySelector<HTMLElement>('[data-radar-preview]');
+    const ringEl = preview?.querySelector<HTMLElement>('[data-preview-ring]');
+    const titleEl = preview?.querySelector<HTMLElement>('[data-preview-title]');
+    const dateEl = preview?.querySelector<HTMLElement>('[data-preview-date]');
+    const bodyEl = preview?.querySelector<HTMLElement>('[data-preview-body]');
+    const toggle = root.querySelector<HTMLButtonElement>('[data-legend-toggle]');
+    const panel = root.querySelector<HTMLElement>('[data-legend-panel]');
+    const blips = root.querySelectorAll<HTMLAnchorElement>('.radar-blip');
+    const stage = root.querySelector<HTMLElement>('.radar-stage');
+
+    function hidePreview() {
+      if (!preview) return;
+      preview.hidden = true;
+    }
+
+    function showPreview(blip: HTMLAnchorElement) {
+      if (!preview || !ringEl || !titleEl || !dateEl || !bodyEl || !stage) return;
+      ringEl.textContent = blip.dataset.ringLabel ?? '';
+      titleEl.textContent = blip.dataset.title ?? '';
+      dateEl.textContent = blip.dataset.date ?? '';
+      bodyEl.textContent = blip.dataset.preview ?? '';
+
+      const stageRect = stage.getBoundingClientRect();
+      const blipRect = blip.getBoundingClientRect();
+      const x = blipRect.left + blipRect.width / 2 - stageRect.left;
+      const y = blipRect.top - stageRect.top;
+
+      preview.hidden = false;
+      const pw = preview.offsetWidth;
+      const ph = preview.offsetHeight;
+      let left = x - pw / 2;
+      let top = y - ph - 12;
+      left = Math.max(8, Math.min(left, stageRect.width - pw - 8));
+      if (top < 8) top = blipRect.bottom - stageRect.top + 12;
+      preview.style.left = `${left}px`;
+      preview.style.top = `${top}px`;
+    }
+
+    blips.forEach((blip) => {
+      blip.addEventListener('mouseenter', () => showPreview(blip));
+      blip.addEventListener('mouseleave', hidePreview);
+      blip.addEventListener('focus', () => showPreview(blip));
+      blip.addEventListener('blur', hidePreview);
+    });
+
+    toggle?.addEventListener('click', () => {
+      if (!panel || !toggle) return;
+      const open = panel.hidden;
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!panel || !toggle || panel.hidden) return;
+      const target = event.target as Node;
+      if (panel.contains(target) || toggle.contains(target)) return;
+      panel.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-radar]').forEach(initRadar);
+</script>

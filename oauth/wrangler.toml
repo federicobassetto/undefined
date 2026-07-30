@@ -1,0 +1,10 @@
+name = "undefined-decap-oauth"
+main = "worker.js"
+compatibility_date = "2026-07-01"
+
+# Secrets (do not put values here):
+#   npx wrangler secret put GITHUB_CLIENT_ID
+#   npx wrangler secret put GITHUB_CLIENT_SECRET
+#   npx wrangler secret put ALLOWED_LOGIN
+#
+# ALLOWED_LOGIN should be: federicobassetto

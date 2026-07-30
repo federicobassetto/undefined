@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entries = (await getCollection('entries'))
+  .filter((entry) => entry.data.status === 'published')
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="List" description="All entries, newest first.">
+  <p class="page-kicker">All entries</p>
+  <h1 class="page-title">List</h1>
+
+  <ul class="entry-list" style="margin-top: 1.5rem;">
+    {
+      entries.map((entry) => (
+        <li>
+          <a href={`${base}entries/${entry.id}/`}>{entry.data.title}</a>
+          <time datetime={entry.data.pubDate.toISOString()}>
+            {entry.data.pubDate.toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+            })}
+          </time>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

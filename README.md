@@ -1,42 +1,57 @@
 # undefined
 
-Astro + TypeScript blog on GitHub Pages, with Decap CMS admin and a homepage **graph** of linked posts.
+Personal **Ideas Radar** (ThoughtWorks-style rings) — one radar per category. Content is plain Markdown with shared frontmatter so you can add list/chart views later without changing the data model.
 
-## Features
+## Rings (your mapping)
 
-- **Graph view** (home): posts as nodes, `related` slugs as edges
-- **List view** (home toggle + `/blog/`): standard blog reading list
-- **Admin** (`/admin/`): Decap CMS → commits Markdown into `src/content/posts`
-- **No Ruby** — Node/TypeScript only
+| Mark | Ring   | Meaning                                      |
+|------|--------|----------------------------------------------|
+| `+`  | adopt  | Ideas you stand behind                       |
+| `-`  | assess | Not fully convinced — still weighing         |
+| `x`  | hold   | Do not endorse                               |
+
+(`trial` can be added back later.)
+
+## Content model
+
+All entries live in [`src/content/entries/`](src/content/entries/). Example frontmatter:
+
+```yaml
+---
+title: tax wealth not work
+pubDate: 2026-07-30
+status: published
+kind: idea
+category: politics
+ring: adopt
+related: []
+---
+
+Write your notes here.
+```
+
+- **Required for radar:** `status: published` + `category` + `ring`
+- **Optional:** `kind`, `attribution`, `related`
+- Drafts are hidden from radar and list (entry URLs still work for local preview)
+- Omit `ring` to keep an entry off the radar (useful later for books/posts)
+
+## Views
+
+- `/` — Politics Ideas Radar (starter)
+- `/radar/[category]/` — radar for any category
+- `/entries/[slug]/` — note page
+
+Theme tokens: [`src/styles/tokens.css`](src/styles/tokens.css).
 
 ## Local development
 
 ```bash
-cd ~/repos/undefined
 npm install
 npm run dev
 ```
 
-Blog: http://localhost:4321  
-Admin (local backend): in another terminal run `npx decap-server`, then open http://localhost:4321/admin/
+Edit Markdown in the repo. Commit when you want a deploy (GitHub Pages on push to `master`).
 
-## Connecting posts
+## Browser editing later
 
-In frontmatter:
-
-```yaml
-related:
-  - other-post-slug
-```
-
-Those links draw edges on the graph and show under “Connected posts” on each article.
-
-## Deploy to GitHub Pages
-
-1. Create repo `undefined`, push `main`.
-2. **Settings → Pages → Source: GitHub Actions**.
-3. In `public/admin/config.yml` set `repo: YOUR_GITHUB_USERNAME/undefined`.
-4. In `astro.config.mjs` set `site` to your Pages URL host.
-5. Production admin login needs a GitHub OAuth app + OAuth proxy (`backend.base_url`). Keep the client secret off the static site. Repo **write** access is what blocks strangers from publishing.
-
-For a user site (`username.github.io`) instead of a project site, set `base: '/'` in `astro.config.mjs` (including in CI).
+Decap scaffolding is in place but not required yet. See [`docs/admin-setup.md`](docs/admin-setup.md).

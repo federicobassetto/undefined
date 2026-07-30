@@ -1,0 +1,22 @@
+/**
+ * Theme tokens — change these to restyle the whole site.
+ * Layout and component rules live in global.css and import this file.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syne:wght@600;700;800&display=swap');
+
+:root {
+  --ink: #0e1a2b;
+  --muted: #5a6b82;
+  --paper: #d9e4f0;
+  --paper-deep: #c5d4e6;
+  --panel: rgba(246, 250, 255, 0.82);
+  --line: #8fa6c4;
+  --node: #163a63;
+  --node-hot: #1f6feb;
+  --edge: #6b8cb8;
+  --accent: #0d9488;
+  --focus: #f59e0b;
+  --max: 72rem;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'Figtree', system-ui, sans-serif;
+}

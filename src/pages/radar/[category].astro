@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IdeasRadar from '../../components/IdeasRadar.astro';
+import { blipsForCategory } from '../../lib/radar';
+import { CATEGORIES, CATEGORY_LABELS, type Category } from '../../lib/taxonomy';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((category) => ({
+    params: { category },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: Category;
+}
+
+const { category } = Astro.props;
+const entries = await getCollection('entries');
+const base = import.meta.env.BASE_URL;
+const blips = blipsForCategory(entries, category, (id) => `${base}entries/${id}/`);
+const label = CATEGORY_LABELS[category];
+const isPolitics = category === 'politics';
+---
+
+<BaseLayout title={`${label} Radar`} description={`${label} ideas radar.`}>
+  <p class="page-kicker">Ideas Radar</p>
+  <h1 class="page-title">{label}</h1>
+
+  {
+    blips.length > 0 ? (
+      <IdeasRadar blips={blips} categoryLabel={label} />
+    ) : (
+      <p class="entry-meta" style="margin-top: 1.5rem;">
+        No blips yet.
+      </p>
+    )
+  }
+
+  {!isPolitics && <a class="back-link" href={base}>← Politics</a>}
+</BaseLayout>
