@@ -64,9 +64,9 @@ export const RING_LABELS: Record<Ring, string> = {
 };
 
 export const RING_HINTS: Record<Ring, string> = {
-  adopt: 'Ideas you stand behind',
-  assess: 'Not fully convinced — still weighing',
-  hold: 'Do not endorse',
+  adopt: 'Me like it',
+  assess: 'Not sure yet',
+  hold: 'Me not like it',
 };
 
 /** Ring index 0 = adopt (center), last = hold (rim) */
