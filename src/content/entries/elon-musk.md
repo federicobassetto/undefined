@@ -2,7 +2,7 @@
 title: Elon Musk
 description: "Short description placeholder."
 pubDate: 2026-07-30
-status: draft
+status: published
 kind: person
 category: history
 ring: adopt
