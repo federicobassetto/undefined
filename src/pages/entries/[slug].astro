@@ -5,7 +5,6 @@ import { CATEGORY_LABELS } from '../../lib/taxonomy';
 
 export async function getStaticPaths() {
   const entries = await getCollection('entries');
-  // Drafts keep a page so you can preview by URL while writing; radar/list hide them.
   return entries.map((entry) => ({
     params: { slug: entry.id },
     props: { entry },
@@ -15,12 +14,8 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const base = import.meta.env.BASE_URL;
-const backHref =
-  entry.data.category === 'politics' ? base : `${base}radar/${entry.data.category}/`;
-const backLabel =
-  entry.data.category === 'politics'
-    ? 'Politics radar'
-    : `${CATEGORY_LABELS[entry.data.category]} radar`;
+const label = CATEGORY_LABELS[entry.data.category];
+const backHref = `${base}radar/${entry.data.category}/`;
 ---
 
 <BaseLayout title={entry.data.title} description={entry.data.title}>
@@ -42,6 +37,6 @@ const backLabel =
       <Content />
     </div>
 
-    <a class="back-link" href={backHref}>← Back to {backLabel}</a>
+    <a class="back-link" href={backHref}>← Back to {label}</a>
   </article>
 </BaseLayout>

@@ -8,7 +8,7 @@ export type RadarBlip = {
   href: string;
   ring: Ring;
   dateLabel: string;
-  preview: string;
+  description: string;
 };
 
 function angleFor(id: string, index: number, total: number): number {
@@ -48,23 +48,12 @@ export function layoutBlips(blips: RadarBlip[]) {
   });
 }
 
-function excerpt(body: string, max = 220): string {
-  const plain = body
-    .replace(/^---[\s\S]*?---\s*/, '')
-    .replace(/[#>*_`\[\]()!-]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (!plain) return '';
-  if (plain.length <= max) return plain;
-  return `${plain.slice(0, max - 1)}…`;
-}
-
 export function blipsForCategory(
   entries: {
     id: string;
-    body?: string;
     data: {
       title: string;
+      description?: string;
       category: Category;
       ring?: Ring;
       pubDate: Date;
@@ -84,23 +73,17 @@ export function blipsForCategory(
     )
     .sort((a, b) => a.data.title.localeCompare(b.data.title));
 
-  return filtered.map((e, i) => {
-    const fromBody = excerpt(e.body ?? '');
-    const preview =
-      fromBody && fromBody !== 'Write your notes here.' ? fromBody : 'No notes yet.';
-
-    return {
-      id: e.id,
-      number: i + 1,
-      title: e.data.title,
-      href: hrefFor(e.id),
-      ring: e.data.ring!,
-      dateLabel: e.data.pubDate.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      }),
-      preview,
-    };
-  });
+  return filtered.map((e, i) => ({
+    id: e.id,
+    number: i + 1,
+    title: e.data.title,
+    href: hrefFor(e.id),
+    ring: e.data.ring!,
+    dateLabel: e.data.pubDate.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    }),
+    description: e.data.description?.trim() || 'Short description placeholder.',
+  }));
 }

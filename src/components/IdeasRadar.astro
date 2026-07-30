@@ -6,9 +6,13 @@ import { RINGS, RING_HINTS, RING_LABELS, type Ring } from '../lib/taxonomy';
 interface Props {
   blips: RadarBlip[];
   categoryLabel: string;
+  /** Unique id prefix when multiple radars share a page */
+  id?: string;
 }
 
-const { blips, categoryLabel } = Astro.props;
+const { blips, categoryLabel, id = 'radar' } = Astro.props;
+const washId = `${id}-wash`;
+const legendId = `${id}-legend`;
 const laidOut = layoutBlips(blips);
 const size = 640;
 const cx = size / 2;
@@ -34,14 +38,14 @@ function toPercent(nx: number, ny: number) {
       aria-label={`${categoryLabel} ideas radar`}
     >
       <defs>
-        <radialGradient id="radar-wash" cx="50%" cy="50%" r="50%">
+        <radialGradient id={washId} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="rgba(31, 111, 235, 0.14)" />
           <stop offset="55%" stop-color="rgba(13, 148, 136, 0.06)" />
           <stop offset="100%" stop-color="rgba(246, 250, 255, 0)" />
         </radialGradient>
       </defs>
 
-      <circle cx={cx} cy={cy} r={maxR} fill="url(#radar-wash)" />
+      <circle cx={cx} cy={cy} r={maxR} fill={`url(#${washId})`} />
 
       {
         [...ringRadii].reverse().map((r, revIndex) => {
@@ -85,8 +89,7 @@ function toPercent(nx: number, ny: number) {
               data-ring={blip.ring}
               data-title={blip.title}
               data-date={blip.dateLabel}
-              data-ring-label={RING_LABELS[blip.ring]}
-              data-preview={blip.preview}
+              data-description={blip.description}
               style={`left: ${left}%; top: ${top}%;`}
             >
               <span class="radar-blip-label">{blip.title}</span>
@@ -98,10 +101,9 @@ function toPercent(nx: number, ny: number) {
     </div>
 
     <div class="radar-preview" data-radar-preview hidden>
-      <p class="radar-preview-ring" data-preview-ring></p>
       <p class="radar-preview-title" data-preview-title></p>
       <p class="radar-preview-date" data-preview-date></p>
-      <p class="radar-preview-body" data-preview-body></p>
+      <p class="radar-preview-body" data-preview-description></p>
     </div>
 
     <button
@@ -109,13 +111,13 @@ function toPercent(nx: number, ny: number) {
       class="legend-bubble"
       data-legend-toggle
       aria-expanded="false"
-      aria-controls="radar-legend-panel"
+      aria-controls={legendId}
       title="Legend"
     >
       ?
     </button>
 
-    <div class="legend-panel" id="radar-legend-panel" data-legend-panel hidden>
+    <div class="legend-panel" id={legendId} data-legend-panel hidden>
       {
         RINGS.map((ring) => (
           <div class="radar-key-row" data-ring={ring}>
@@ -134,10 +136,9 @@ function toPercent(nx: number, ny: number) {
 <script>
   function initRadar(root: HTMLElement) {
     const preview = root.querySelector<HTMLElement>('[data-radar-preview]');
-    const ringEl = preview?.querySelector<HTMLElement>('[data-preview-ring]');
     const titleEl = preview?.querySelector<HTMLElement>('[data-preview-title]');
     const dateEl = preview?.querySelector<HTMLElement>('[data-preview-date]');
-    const bodyEl = preview?.querySelector<HTMLElement>('[data-preview-body]');
+    const descriptionEl = preview?.querySelector<HTMLElement>('[data-preview-description]');
     const toggle = root.querySelector<HTMLButtonElement>('[data-legend-toggle]');
     const panel = root.querySelector<HTMLElement>('[data-legend-panel]');
     const blips = root.querySelectorAll<HTMLAnchorElement>('.radar-blip');
@@ -149,11 +150,10 @@ function toPercent(nx: number, ny: number) {
     }
 
     function showPreview(blip: HTMLAnchorElement) {
-      if (!preview || !ringEl || !titleEl || !dateEl || !bodyEl || !stage) return;
-      ringEl.textContent = blip.dataset.ringLabel ?? '';
+      if (!preview || !titleEl || !dateEl || !descriptionEl || !stage) return;
       titleEl.textContent = blip.dataset.title ?? '';
       dateEl.textContent = blip.dataset.date ?? '';
-      bodyEl.textContent = blip.dataset.preview ?? '';
+      descriptionEl.textContent = blip.dataset.description ?? '';
 
       const stageRect = stage.getBoundingClientRect();
       const blipRect = blip.getBoundingClientRect();
@@ -196,3 +196,4 @@ function toPercent(nx: number, ny: number) {
 
   document.querySelectorAll<HTMLElement>('[data-radar]').forEach(initRadar);
 </script>
+

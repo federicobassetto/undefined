@@ -1,0 +1,26 @@
+---
+import { CATEGORY_LABELS, type Category } from '../lib/taxonomy';
+
+interface Props {
+  categories: Category[];
+  current: Category;
+}
+
+const { categories, current } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+{
+  categories.length > 1 && (
+    <nav class="radar-category-nav" aria-label="Radar categories">
+      {categories.map((category) => (
+        <a
+          href={`${base}radar/${category}/`}
+          aria-current={category === current ? 'page' : undefined}
+        >
+          {CATEGORY_LABELS[category]}
+        </a>
+      ))}
+    </nav>
+  )
+}

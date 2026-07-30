@@ -24,6 +24,13 @@ collections:
     format: frontmatter
     fields:
       - { label: Title, name: title, widget: string }
+      - {
+          label: Description,
+          name: description,
+          widget: string,
+          required: false,
+          hint: Short subtitle for hover preview and the list page.
+        }
       - { label: Publish Date, name: pubDate, widget: datetime }
       - label: Status
         name: status

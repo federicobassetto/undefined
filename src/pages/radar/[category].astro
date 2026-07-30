@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import IdeasRadar from '../../components/IdeasRadar.astro';
+import RadarCategoryNav from '../../components/RadarCategoryNav.astro';
+import { categoriesWithPublishedRadar } from '../../lib/entries';
 import { blipsForCategory } from '../../lib/radar';
 import { CATEGORIES, CATEGORY_LABELS, type Category } from '../../lib/taxonomy';
 
@@ -21,22 +23,23 @@ const entries = await getCollection('entries');
 const base = import.meta.env.BASE_URL;
 const blips = blipsForCategory(entries, category, (id) => `${base}entries/${id}/`);
 const label = CATEGORY_LABELS[category];
-const isPolitics = category === 'politics';
+const categories = await categoriesWithPublishedRadar();
 ---
 
-<BaseLayout title={`${label} Radar`} description={`${label} ideas radar.`}>
-  <p class="page-kicker">Ideas Radar</p>
-  <h1 class="page-title">{label}</h1>
+<BaseLayout title={`${label} · Ideas Radar`} description={`${label} ideas radar.`} fillViewport>
+  <div class="radar-page">
+    <div class="radar-page-header">
+      <p class="page-kicker">Ideas Radar</p>
+      <h1 class="page-title">Pick a category</h1>
+      <RadarCategoryNav categories={categories} current={category} />
+    </div>
 
-  {
-    blips.length > 0 ? (
-      <IdeasRadar blips={blips} categoryLabel={label} />
-    ) : (
-      <p class="entry-meta" style="margin-top: 1.5rem;">
-        No blips yet.
-      </p>
-    )
-  }
-
-  {!isPolitics && <a class="back-link" href={base}>← Politics</a>}
+    {
+      blips.length > 0 ? (
+        <IdeasRadar blips={blips} categoryLabel={label} id={`radar-${category}`} />
+      ) : (
+        <p class="entry-meta">No published blips yet.</p>
+      )
+    }
+  </div>
 </BaseLayout>

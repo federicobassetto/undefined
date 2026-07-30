@@ -10,6 +10,7 @@ const entries = defineCollection({
   loader: glob({ base: './src/content/entries', pattern: '**/*.{md,mdx}' }),
   schema: z.object({
     title: z.string(),
+    description: z.string().default(''),
     pubDate: z.coerce.date(),
     status: z.enum(STATUSES).default('draft'),
     kind: z.enum(KINDS).default('idea'),
