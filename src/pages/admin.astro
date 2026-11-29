@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AdminApp from '../components/admin/AdminApp.tsx';
+import { mapData, toPostRefs } from '../lib/map';
+
+// Include drafts so ideas can be linked to posts before publishing.
+const posts = toPostRefs(await getCollection('blog'));
+---
+
+<BaseLayout title="Admin" noindex wide>
+  <AdminApp client:only="react" initialData={mapData} posts={posts} />
+</BaseLayout>

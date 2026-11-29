@@ -1,36 +1,52 @@
-# Decap OAuth proxy (Cloudflare Worker)
+# GitHub sign-in for /admin (Cloudflare Worker)
 
-GitHub’s OAuth **client secret cannot live in this static GitHub Pages site** — anyone could read it. The proxy code can live in the repo; the secret must stay in Cloudflare (free tier is enough).
+`/admin` only opens after you sign in with GitHub as `federicobassetto`.
+This small worker does the sign-in, because it needs a secret that can't
+live in the public site. Free Cloudflare plan is enough.
 
-Only GitHub user `federicobassetto` should be able to finish login (`ALLOWED_LOGIN`). Repo **write** access is a second gate: even if someone bypassed the allowlist, GitHub would reject their commits without write permission.
+## Security, in short
 
-## One-time setup
+- The site is public static HTML with **no secrets**. Anyone can load `/admin`,
+  but they only see a "Sign in with GitHub" button.
+- The worker gives a token **only** to `ALLOWED_LOGIN` and only sends it to the
+  origins in `ALLOWED_ORIGINS`.
+- The token comes from a **GitHub App** installed only on the `undefined` repo,
+  with only "Contents: read & write". It can't touch your other repos and it
+  expires after 8 hours. It's kept in the browser tab (sessionStorage) and is
+  gone when you close the tab.
+- Even with a token, GitHub rejects writes from anyone without write access
+  to the repo.
 
-1. Create a [GitHub OAuth App](https://github.com/settings/developers):
-   - **Homepage URL:** `https://federicobassetto.github.io/undefined/`
-   - **Authorization callback URL:** `https://YOUR_WORKER.YOUR_SUBDOMAIN.workers.dev/callback`
-2. Install Wrangler and log in:
+## One-time setup (~10 minutes)
+
+1. **Create a GitHub App** at <https://github.com/settings/apps/new>
+   - Name: `undefined-admin` (any unique name)
+   - Homepage URL: `https://federicobassetto.github.io/undefined/`
+   - Callback URL: `https://undefined-auth.<your-subdomain>.workers.dev/callback`
+     (you'll know `<your-subdomain>` after step 3; you can edit this later)
+   - Tick **Expire user authorization tokens**
+   - Untick **Webhook → Active**
+   - Repository permissions → **Contents: Read and write** (Metadata: read is automatic)
+   - Where can it be installed: **Only on this account**
+   - Create, then **Generate a new client secret**. Note the **Client ID** and the secret.
+   - Left menu → **Install App** → your account → **Only select repositories** → `undefined`.
+
+2. **Deploy the worker**
    ```bash
    cd oauth
    npx wrangler login
    npx wrangler secret put GITHUB_CLIENT_ID
    npx wrangler secret put GITHUB_CLIENT_SECRET
-   npx wrangler secret put ALLOWED_LOGIN
-   # value: federicobassetto
    npx wrangler deploy
    ```
-3. In `public/admin/config.yml`, set:
-   ```yaml
-   base_url: https://YOUR_WORKER.YOUR_SUBDOMAIN.workers.dev
-   ```
-4. Commit and push — Pages rebuilds, then open `/admin/` and login with GitHub.
+   The deploy prints the URL, e.g. `https://undefined-auth.<your-subdomain>.workers.dev`.
 
-## Local editing (no OAuth)
+3. **Connect them**
+   - Put that URL + `/callback` as the GitHub App's Callback URL.
+   - Put that URL (no trailing slash) in `AUTH_URL` in `src/site.config.ts`, commit and push.
 
-```bash
-npm run dev
-# other terminal:
-npx decap-server
-```
+4. Open <https://federicobassetto.github.io/undefined/admin/> → **Sign in with GitHub**.
 
-Open `http://localhost:4321/admin/` — uses `local_backend` and writes files on disk.
+## Moving the site to another domain later
+
+Add the new origin to `ALLOWED_ORIGINS` in `wrangler.toml` and run `npx wrangler deploy` again.

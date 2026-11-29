@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import IdeaMap from '../components/map/IdeaMap.tsx';
+import { getPostRefs, mapData } from '../lib/map';
+
+const posts = await getPostRefs();
+---
+
+<BaseLayout title="Idea map" description="How the ideas on this site connect: causes, effects and the posts about each." wide>
+  <div class="map-page">
+    <IdeaMap client:only="react" data={mapData} posts={posts} />
+  </div>
+</BaseLayout>
+
+<style>
+  .map-page { height: calc(100dvh - 63px); }
+</style>

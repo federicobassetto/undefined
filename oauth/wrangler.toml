@@ -1,10 +1,12 @@
-name = "undefined-decap-oauth"
+name = "undefined-auth"
 main = "worker.js"
 compatibility_date = "2026-07-01"
 
-# Secrets (do not put values here):
-#   npx wrangler secret put GITHUB_CLIENT_ID
-#   npx wrangler secret put GITHUB_CLIENT_SECRET
-#   npx wrangler secret put ALLOWED_LOGIN
-#
-# ALLOWED_LOGIN should be: federicobassetto
+[vars]
+ALLOWED_LOGIN = "federicobassetto"
+# Sites allowed to receive the login token (comma-separated, no trailing slash).
+ALLOWED_ORIGINS = "https://federicobassetto.github.io,http://localhost:4321"
+
+# Secrets — set with `npx wrangler secret put <NAME>`, never commit them:
+#   GITHUB_CLIENT_ID
+#   GITHUB_CLIENT_SECRET

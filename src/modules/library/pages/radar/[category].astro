@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import LibraryLayout from '../../LibraryLayout.astro';
 import IdeasRadar from '../../components/IdeasRadar.astro';
 import RadarCategoryNav from '../../components/RadarCategoryNav.astro';
 import { categoriesWithPublishedRadar } from '../../lib/entries';
@@ -19,7 +19,7 @@ interface Props {
 }
 
 const { category } = Astro.props;
-const entries = await getCollection('entries');
+const entries = await getCollection('library');
 const base = import.meta.env.BASE_URL;
 const blips = blipsForCategory(entries, category, (id) => `${base}entries/${id}/`);
 const label = CATEGORY_LABELS[category];
@@ -27,7 +27,7 @@ const categories = await categoriesWithPublishedRadar();
 const listOnly = category === 'novels';
 ---
 
-<BaseLayout
+<LibraryLayout
   title={`${label} · Ideas Radar`}
   description="Books and ideas that shaped how I think, on a personal radar."
   fillViewport={blips.length > 0}
@@ -55,4 +55,4 @@ const listOnly = category === 'novels';
       )
     }
   </div>
-</BaseLayout>
+</LibraryLayout>

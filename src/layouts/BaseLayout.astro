@@ -1,51 +1,50 @@
 ---
 import '../styles/global.css';
+import { SITE } from '../site.config';
 
 interface Props {
   title?: string;
   description?: string;
-  /** Fill the viewport (no page scroll) — used by Ideas Radar */
-  fillViewport?: boolean;
+  noindex?: boolean;
+  /** Full-width main area (idea map, admin) */
+  wide?: boolean;
 }
 
-const {
-  title,
-  description = 'Books and ideas that shaped how I think, on a personal radar.',
-  fillViewport = false,
-} = Astro.props;
-const pageTitle = title ? `${title} · undefined` : 'undefined';
-const base = import.meta.env.BASE_URL;
+const { title, description = SITE.subtitle, noindex = false, wide = false } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} — ${SITE.subtitle}`;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const path = Astro.url.pathname;
+const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" class:list={[{ 'fill-viewport': fillViewport }]}>
+<html lang={SITE.locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
     <title>{pageTitle}</title>
   </head>
-  <body class:list={[{ 'fill-viewport': fillViewport }]}>
-    <div class="site-shell">
-      <header class="site-header">
-        <a class="brand" href={`${base}radar/politics/`}>un<span>defined</span></a>
-        <nav class="site-nav" aria-label="Primary">
-          <a
-            href={`${base}radar/politics/`}
-            aria-current={path.includes('/radar/') ? 'page' : undefined}
-          >
-            Ideas Radar
-          </a>
-          <a href={`${base}list/`} aria-current={path.includes('/list') ? 'page' : undefined}>
-            List
-          </a>
-        </nav>
-      </header>
-      <main class="site-main">
-        <slot />
-      </main>
-    </div>
+  <body class:list={{ wide }}>
+    <header class="site-header">
+      <a class="brand" href={`${base}/`}>{SITE.title}</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href={`${base}/blog/`} aria-current={path.includes('/blog') ? 'page' : undefined}>Blog</a>
+        <a href={`${base}/idea-map/`} aria-current={path.includes('/idea-map') ? 'page' : undefined}>Idea map</a>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    {!wide && (
+      <footer class="site-footer">
+        {SITE.title} · {SITE.author}
+      </footer>
+    )}
   </body>
 </html>

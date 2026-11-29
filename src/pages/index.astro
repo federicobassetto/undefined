@@ -1,3 +1,47 @@
 ---
-return Astro.redirect(`${import.meta.env.BASE_URL}radar/politics/`);
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MapPreview from '../components/map/MapPreview.tsx';
+import { SITE } from '../site.config';
+import { formatDate, getPosts, postUrl } from '../lib/blog';
+import { mapData, mapUrl } from '../lib/map';
+
+const posts = (await getPosts()).slice(0, 5);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
+
+<BaseLayout>
+  <div class="page">
+    <h1>{SITE.title}</h1>
+    <p class="sub">{SITE.subtitle}</p>
+
+    <div class="section-label">Latest on the Blog</div>
+    {posts.length ? (
+      <ul class="post-list">
+        {posts.map((p) => (
+          <li>
+            <a href={postUrl(p)}>
+              <div class="t">
+                {p.data.title}
+                {p.data.draft && <span class="draft-badge">draft</span>}
+              </div>
+              {p.data.description && <div class="d">{p.data.description}</div>}
+              <div class="meta">{formatDate(p.data.pubDate)}</div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty">Nothing published yet.</p>
+    )}
+    <p><a class="arrow-link" href={`${base}/blog/`}>All posts →</a></p>
+
+    <div class="section-label">Idea map</div>
+    <div class="map-card">
+      <div class="preview"><MapPreview client:visible data={mapData} mapUrl={mapUrl()} /></div>
+      <div class="cap">
+        <span>How the ideas I write about connect: causes, effects, and the posts about each.</span>
+        <a class="arrow-link" href={mapUrl()}>Open in idea map →</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

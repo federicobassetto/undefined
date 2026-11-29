@@ -1,0 +1,38 @@
+# Pages CMS (https://app.pagescms.org) — edits Blog posts in this repo.
+# Docs: https://pagescms.org/docs/configuration/
+
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: blog
+    label: Blog
+    type: collection
+    path: src/content/blog/en
+    filename: "{primary}.md"
+    view:
+      primary: title
+      fields: [title, pubDate, draft]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Subtitle
+        type: string
+      - name: pubDate
+        label: Date
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: draft
+        label: Draft (hidden from the site)
+        type: boolean
+        default: true
+      - name: body
+        label: Body
+        type: rich-text
+        options:
+          format: markdown

@@ -1,0 +1,41 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MapPreview from '../../components/map/MapPreview.tsx';
+import { formatDate, getPosts, postSlug, readingMinutes, type Post } from '../../lib/blog';
+import { ideasForPost, mapData, mapUrl } from '../../lib/map';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: postSlug(post) }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Post };
+const { Content } = await render(post);
+const ideas = ideasForPost(postSlug(post));
+const focus = ideas.map((n) => n.id);
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article class="page">
+    <div class="meta">
+      {formatDate(post.data.pubDate)} · {readingMinutes(post.body)} min
+      {post.data.draft && <span class="draft-badge">draft</span>}
+    </div>
+    <h1>{post.data.title}</h1>
+    {post.data.description && <p class="sub">{post.data.description}</p>}
+    <div class="prose">
+      <Content />
+    </div>
+
+    {ideas.length > 0 && (
+      <div class="map-card">
+        <div class="preview"><MapPreview client:visible data={mapData} focus={focus} mapUrl={mapUrl()} /></div>
+        <div class="cap">
+          <span>Ideas in this post: {ideas.map((n) => n.label).join(' · ')}</span>
+          <a class="arrow-link" href={`${mapUrl()}?focus=${focus[0]}`}>Open in idea map →</a>
+        </div>
+      </div>
+    )}
+  </article>
+</BaseLayout>

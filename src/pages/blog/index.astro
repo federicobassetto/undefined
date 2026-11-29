@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getPosts, postUrl, readingMinutes } from '../../lib/blog';
+
+const posts = await getPosts();
+---
+
+<BaseLayout title="Blog" description="All posts, newest first.">
+  <div class="page">
+    <h1>Blog</h1>
+    <p class="sub">Questions I'm thinking through, newest first.</p>
+    {posts.length ? (
+      <ul class="post-list">
+        {posts.map((p) => (
+          <li>
+            <a href={postUrl(p)}>
+              <div class="t">
+                {p.data.title}
+                {p.data.draft && <span class="draft-badge">draft</span>}
+              </div>
+              {p.data.description && <div class="d">{p.data.description}</div>}
+              <div class="meta">{formatDate(p.data.pubDate)} · {readingMinutes(p.body)} min</div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty">Nothing published yet.</p>
+    )}
+  </div>
+</BaseLayout>
