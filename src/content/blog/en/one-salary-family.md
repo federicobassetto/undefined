@@ -22,3 +22,31 @@ Let's start by outlining the possible causes and then analyse them one by one:
 5. **Simpler lifestyles:** That trip to Japan? No thanks, I'll stick to the same holiday spot for the next 20 years. Eating out? I'd rather cook at home.
 
 Let's dig into each of them and try to make sense of them.
+
+# Assumption
+
+Before looking at the hypothesis, let's validate the assumption: was one salary enough to support a family? Pew’s analysis of US census data found that, among married couples with children, about **70% had a breadwinner father and a homemaker mother in 1960**. By 2011, that share was 31%.
+
+![image.png](/uploads/image-1.png)
+
+## Cheap Commodities
+
+...
+
+## Labour Market
+
+...
+
+## Communism
+
+...
+
+## Wealth Taxes
+
+...
+
+## Frugality
+
+...
+
+# Conclusion
