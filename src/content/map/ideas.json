@@ -1,18 +1,15 @@
 {
   "nodes": [
-    { "id": "lower-real-wages", "label": "Lower real wages", "description": "Wages that buy less than they used to: one salary no longer supports a household.", "x": 420, "y": 200, "posts": ["one-salary-family"] },
-    { "id": "two-salaries-needed", "label": "Two salaries needed per family", "description": "", "x": 700, "y": 200, "posts": ["one-salary-family"] },
-    { "id": "more-people-in-job-market", "label": "More people in the job market", "description": "", "x": 80, "y": 40, "posts": [] },
-    { "id": "productivity-gains-not-shared", "label": "Productivity gains not shared", "description": "", "x": 80, "y": 140, "posts": [] },
-    { "id": "offshoring-cheap-imports", "label": "Offshoring & cheap imports", "description": "", "x": 80, "y": 260, "posts": [] },
-    { "id": "end-of-cheap-resources", "label": "End of cheap resources?", "description": "Hypothesis: post-war Western wealth relied on resources bought cheaply from poorer countries.", "x": 80, "y": 360, "posts": ["one-salary-family"] }
+    {
+      "id": "two-salaries-needed",
+      "label": "Two salaries needed per family",
+      "description": "",
+      "x": 700,
+      "y": 200,
+      "posts": [
+        "one-salary-family"
+      ]
+    }
   ],
-  "edges": [
-    { "id": "e1", "source": "more-people-in-job-market", "target": "lower-real-wages", "effect": "increases" },
-    { "id": "e2", "source": "productivity-gains-not-shared", "target": "lower-real-wages", "effect": "increases" },
-    { "id": "e3", "source": "offshoring-cheap-imports", "target": "lower-real-wages", "effect": "increases" },
-    { "id": "e4", "source": "end-of-cheap-resources", "target": "lower-real-wages", "effect": "increases", "note": "?" },
-    { "id": "e5", "source": "lower-real-wages", "target": "two-salaries-needed", "effect": "increases" },
-    { "id": "e6", "source": "two-salaries-needed", "target": "more-people-in-job-market", "effect": "increases", "note": "feedback loop" }
-  ]
+  "edges": []
 }
