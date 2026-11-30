@@ -54,7 +54,7 @@ export default function MapPreview({ data, focus = [], mapUrl }: Props) {
           zoomOnDoubleClick={false}
           preventScrolling={false}
           fitView
-          fitViewOptions={{ padding: 0.15 }}
+          fitViewOptions={{ padding: 0.15, maxZoom: 1 }}
           minZoom={0.2}
           proOptions={{ hideAttribution: true }}
         />

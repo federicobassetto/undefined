@@ -14,7 +14,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import '../map/map.css';
 import { defaultEdgeOptions, edgeTypes, fromFlow, nodeTypes, toFlow, type IdeaFlowEdge, type IdeaFlowNode } from '../map/flow';
-import { EFFECT_LABELS, type Effect, type IdeaMapData, type PostRef } from '../map/types';
+import { EFFECT_LABELS, SIZE_LABELS, type Effect, type IdeaMapData, type IdeaSize, type PostRef } from '../map/types';
 import { REPO } from '../../site.config';
 import { GitHubError, readFile, writeFile } from './github';
 
@@ -50,7 +50,7 @@ function Editor({ token, initialData, posts }: Props) {
       setSha(file?.sha);
       setSaved(serialize(fromFlow(f.nodes, f.edges)));
       setStatus(null);
-      setTimeout(() => flow.fitView({ padding: 0.2 }), 50);
+      setTimeout(() => flow.fitView({ padding: 0.2, maxZoom: 1 }), 50);
     } catch (e) {
       setStatus({ text: `Couldn't load the map: ${(e as Error).message}`, tone: 'error' });
     } finally {
@@ -64,6 +64,11 @@ function Editor({ token, initialData, posts }: Props) {
 
   const current = useMemo(() => serialize(fromFlow(nodes, edges)), [nodes, edges]);
   const dirty = saved !== '' && current !== saved;
+
+  // Don't keep showing "Saved" once there are new changes.
+  useEffect(() => {
+    if (dirty) setStatus((s) => (s?.tone === 'ok' ? null : s));
+  }, [dirty]);
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
@@ -210,6 +215,30 @@ function Editor({ token, initialData, posts }: Props) {
                 <input value={selNode.data.label} onChange={(e) => renameNode(selNode.id, e.target.value)} autoFocus />
               </label>
               <label>
+                Text size
+                <select
+                  value={selNode.data.size ?? 'm'}
+                  onChange={(e) => patchNode(selNode.id, { size: e.target.value as IdeaSize })}
+                >
+                  {(Object.keys(SIZE_LABELS) as IdeaSize[]).map((k) => (
+                    <option key={k} value={k}>
+                      {SIZE_LABELS[k]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="muted small">
+                Box width: drag the idea's right edge.{' '}
+                {selNode.width ? (
+                  <button
+                    className="linklike"
+                    onClick={() => setNodes((ns) => ns.map((n) => (n.id === selNode.id ? { ...n, width: undefined, height: undefined } : n)))}
+                  >
+                    Reset to automatic
+                  </button>
+                ) : null}
+              </p>
+              <label>
                 Short description
                 <textarea
                   rows={4}
@@ -279,6 +308,7 @@ function Editor({ token, initialData, posts }: Props) {
                 <li><strong>Add an idea:</strong> “+ Add idea” or double-click the canvas.</li>
                 <li><strong>Connect:</strong> drag from the blue dot on an idea onto another idea.</li>
                 <li><strong>Edit:</strong> click an idea or arrow to edit it here.</li>
+                <li><strong>Resize:</strong> select an idea, then drag its right edge or change its text size.</li>
                 <li><strong>Delete:</strong> select it and press Backspace.</li>
                 <li><strong>Link to the Blog:</strong> select an idea and tick its posts.</li>
                 <li>Nothing is public until you press <strong>Save</strong>.</li>

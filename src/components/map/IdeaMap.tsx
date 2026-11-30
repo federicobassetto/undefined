@@ -90,7 +90,7 @@ function Inner({ data, posts }: Props) {
         onPaneClick={() => select(null, false)}
         onInit={onInit}
         fitView={!initialFocus}
-        fitViewOptions={{ padding: 0.2 }}
+        fitViewOptions={{ padding: 0.2, maxZoom: 1 }}
         minZoom={0.2}
         proOptions={{ hideAttribution: true }}
       >

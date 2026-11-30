@@ -8,7 +8,14 @@ export interface IdeaNodeData {
   y: number;
   /** Blog post slugs this idea is discussed in */
   posts?: string[];
+  /** Text size; omitted = medium */
+  size?: IdeaSize;
+  /** Box width in px, set by dragging its right edge in the editor; omitted = automatic */
+  w?: number;
 }
+
+export type IdeaSize = 's' | 'm' | 'l';
+export const SIZE_LABELS: Record<IdeaSize, string> = { s: 'Small', m: 'Medium', l: 'Large' };
 
 export interface IdeaEdgeData {
   id: string;

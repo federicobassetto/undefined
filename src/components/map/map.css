@@ -151,3 +151,20 @@
 .map-hint .legend { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; }
 .map-hint .legend svg:last-of-type { margin-left: 10px; }
 .map-hint .legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-left: 10px; }
+
+/* Text sizes (per idea) and manual width */
+.idea-node.size-s { font-size: 11.5px; padding: 6px 10px; }
+.idea-node.size-l { font-size: 16px; font-weight: 600; padding: 11px 16px; }
+.idea-node.has-width { max-width: none; width: 100%; }
+.react-flow__node:has(.idea-node.has-width) { height: auto !important; }
+
+/* Width handle: a line on the right edge, editor only */
+.idea-resize { display: none; }
+.is-editing .idea-resize {
+  display: block;
+  border-color: transparent !important;
+  border-right: 3px solid var(--accent) !important;
+  width: 9px !important;
+  right: -1px !important;
+  cursor: ew-resize;
+}

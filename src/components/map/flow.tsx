@@ -7,6 +7,8 @@ import {
   BaseEdge,
   EdgeLabelRenderer,
   Handle,
+  NodeResizeControl,
+  ResizeControlVariant,
   MarkerType,
   Position,
   getBezierPath,
@@ -17,21 +19,23 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react';
-import type { Effect, IdeaEdgeData, IdeaMapData, IdeaNodeData } from './types';
+import type { Effect, IdeaEdgeData, IdeaMapData, IdeaNodeData, IdeaSize } from './types';
 
 export type IdeaFlowNode = Node<
-  { label: string; description?: string; posts: string[]; dim?: boolean; focus?: boolean },
+  { label: string; description?: string; posts: string[]; size?: IdeaSize; dim?: boolean; focus?: boolean },
   'idea'
 >;
 export type IdeaFlowEdge = Edge<{ effect: Effect; note?: string; dim?: boolean }, 'effect'>;
 
 /* ---------- Node ---------- */
 
-export function IdeaNode({ data, selected }: NodeProps<IdeaFlowNode>) {
+export function IdeaNode({ data, selected, width }: NodeProps<IdeaFlowNode>) {
   return (
     <div
       className={[
         'idea-node',
+        `size-${data.size ?? 'm'}`,
+        width && 'has-width',
         selected && 'is-selected',
         data.focus && 'is-focus',
         data.dim && 'is-dim',
@@ -44,6 +48,8 @@ export function IdeaNode({ data, selected }: NodeProps<IdeaFlowNode>) {
       <Handle type="target" position={Position.Top} className="idea-handle-target" />
       <span>{data.label}</span>
       <Handle type="source" position={Position.Right} className="idea-handle-source" title="Drag to connect" />
+      {/* Editor only (hidden on the public map via CSS): drag the right edge to change the width. */}
+      {selected && <NodeResizeControl position="right" variant={ResizeControlVariant.Line} className="idea-resize" minWidth={80} maxWidth={420} />}
     </div>
   );
 }
@@ -139,7 +145,8 @@ export function toFlowNode(n: IdeaNodeData): IdeaFlowNode {
     id: n.id,
     type: 'idea',
     position: { x: n.x, y: n.y },
-    data: { label: n.label, description: n.description ?? '', posts: n.posts ?? [] },
+    ...(n.w ? { width: n.w } : {}),
+    data: { label: n.label, description: n.description ?? '', posts: n.posts ?? [], size: n.size },
   };
 }
 
@@ -168,6 +175,8 @@ export function fromFlow(nodes: IdeaFlowNode[], edges: IdeaFlowEdge[]): IdeaMapD
         y: Math.round(n.position.y),
         posts: n.data.posts ?? [],
       };
+      if (n.data.size && n.data.size !== 'm') out.size = n.data.size;
+      if (n.width) out.w = Math.round(n.width);
       return out;
     }),
     edges: edges.map((e) => {
