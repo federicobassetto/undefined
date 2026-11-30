@@ -21,6 +21,6 @@ export const ADMIN_LOGIN = 'federicobassetto';
  * URL of the GitHub login worker (oauth/). Set after `npx wrangler deploy`,
  * e.g. 'https://undefined-auth.<your-subdomain>.workers.dev'.
  */
-export const AUTH_URL = '';
+export const AUTH_URL = 'https://undefined-auth.undefined-auth.workers.dev';
 
 export const PAGES_CMS_URL = 'https://app.pagescms.org';
