@@ -20,7 +20,8 @@ live in the public site. Free Cloudflare plan is enough.
 ## One-time setup (~10 minutes)
 
 1. **Create a GitHub App** at <https://github.com/settings/apps/new>
-   - Name: `undefined-admin` (any unique name)
+   - Name: anything unique across all of GitHub, e.g. `federicobassetto-undefined-admin`.
+     The name is only a label (the code never uses it); `undefined-admin` is already taken.
    - Homepage URL: `https://federicobassetto.github.io/undefined/`
    - Callback URL: `https://undefined-auth.<your-subdomain>.workers.dev/callback`
      (you'll know `<your-subdomain>` after step 3; you can edit this later)
