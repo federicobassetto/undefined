@@ -1,6 +1,6 @@
 ---
 title: How could a single salary support an entire family?
-description: Diving deeper on what seems like an utopia today
+description: Diving deeper into what seems like a utopia today
 pubDate: 2026-11-29
 draft: false
 ---
