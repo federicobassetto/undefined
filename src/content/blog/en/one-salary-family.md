@@ -2,7 +2,7 @@
 title: How could a single salary support an entire family?
 description: Diving deeper on what seems like an utopia today
 pubDate: 2026-11-29
-draft: true
+draft: false
 ---
 Recently, I was listening to [The Diary of a CEO podcast](https://www.youtube.com/watch?v=eocM1C3HfQg&utm_source=chatgpt.com) featuring Senator Bernie Sanders, and one passage really struck me.
 
