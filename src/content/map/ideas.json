@@ -4,11 +4,35 @@
       "id": "two-salaries-needed",
       "label": "Low wages",
       "description": "",
-      "x": 700,
-      "y": 200,
+      "x": 852,
+      "y": 160,
       "posts": [
         "one-salary-family"
       ]
+    },
+    {
+      "id": "immigration",
+      "label": "Immigration",
+      "description": "",
+      "x": 485,
+      "y": 110,
+      "posts": []
+    },
+    {
+      "id": "women-entering-the-job-market",
+      "label": "Women entering the job market",
+      "description": "",
+      "x": 462,
+      "y": 221,
+      "posts": []
+    },
+    {
+      "id": "labour-market-competition",
+      "label": "Labour market competition",
+      "description": "",
+      "x": 645,
+      "y": 143,
+      "posts": []
     }
   ],
   "edges": []
